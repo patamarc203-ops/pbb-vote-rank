@@ -5,122 +5,253 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PBB VOTE RANK</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f8fc;color:#17243a}
-header{background:#fff;padding:20px;text-align:center;border-bottom:1px solid #e5eaf2}
-h1{color:#2563eb;margin:0;font-size:25px}
-main{max-width:430px;margin:35px auto;padding:20px}
-.card{background:white;padding:24px;border-radius:16px;box-shadow:0 4px 20px #14213d12}
-input{width:100%;padding:14px;margin:8px 0;border:1px solid #d6deea;border-radius:9px;font-size:16px}
-button{width:100%;padding:14px;margin-top:10px;border:0;border-radius:9px;background:#2563eb;color:white;font-size:16px;font-weight:bold}
-button.secondary{background:#e8efff;color:#2456b5}
-#status{margin-top:16px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
-.hidden{display:none}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f8fc;
+  color: #17243a;
+}
+
+header {
+  background: white;
+  padding: 20px;
+  text-align: center;
+  border-bottom: 1px solid #e5eaf2;
+}
+
+h1 {
+  color: #2563eb;
+  margin: 0;
+  font-size: 25px;
+}
+
+header p {
+  color: #64748b;
+  margin-bottom: 0;
+}
+
+main {
+  max-width: 430px;
+  margin: 35px auto;
+  padding: 20px;
+}
+
+.card {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px #14213d12;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border: 1px solid #d6deea;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: #2563eb;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #e8efff;
+  color: #2456b5;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+#status {
+  margin-top: 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.hidden {
+  display: none;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>PBB VOTE RANK</h1>
-<p>Fan voting community</p>
+  <h1>PBB VOTE RANK</h1>
+  <p>Fan voting community</p>
 </header>
 
 <main>
-<div class="card">
-<h2>Welcome!</h2>
-<p>Register or sign in to your voting account.</p>
+  <div class="card">
 
-<div id="auth">
-<input id="nickname" placeholder="Your nickname (registration only)">
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password">
-<button id="register">Create account</button>
-<button id="login" class="secondary">Sign in</button>
-</div>
+    <div id="auth">
+      <h2>Welcome!</h2>
+      <p>Register or sign in to your voting account.</p>
 
-<div id="account" class="hidden">
-<h3>You're signed in!</h3>
-<p id="userEmail"></p>
+      <input
+        id="nickname"
+        type="text"
+        maxlength="20"
+        placeholder="Your nickname (registration only)"
+      >
 
-<button id="adminButton" class="hidden">
-  Open Admin Dashboard
-</button>
+      <input
+        id="email"
+        type="email"
+        placeholder="Email address"
+      >
 
-<button id="logout">Sign out</button>
-</div>
-<p id="status">Connecting to PBB VOTE RANK...</p>
-</div>
+      <input
+        id="password"
+        type="password"
+        placeholder="Password (minimum 8 characters)"
+      >
+
+      <button id="register">Create account</button>
+      <button id="login" class="secondary">Sign in</button>
+    </div>
+
+    <div id="account" class="hidden">
+      <h2>You're signed in!</h2>
+      <p id="userEmail"></p>
+
+      <button id="adminButton" class="hidden">
+        Open Admin Dashboard
+      </button>
+
+      <button id="logout" class="secondary">
+        Sign out
+      </button>
+    </div>
+
+    <p id="status">Connecting to PBB VOTE RANK...</p>
+
+  </div>
 </main>
 
 <script type="module">
+
 import { createClient } from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-const SUPABASE_URL = 'https://cehrgjyedvhqjqjcvspu.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_EqT0O9TDeU5TJubMQBOwDw_Ebq1Cepq';
+const SUPABASE_URL =
+'https://cehrgjyedvhqjqjcvspu.supabase.co';
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_KEY =
+'sb_publishable_EqT0O9TDeU5TJubMQBOwDw_Ebq1Cepq';
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 const statusBox = document.getElementById('status');
 const authBox = document.getElementById('auth');
 const accountBox = document.getElementById('account');
+const adminButton = document.getElementById('adminButton');
 
 function message(text) {
   statusBox.textContent = text;
 }
 
-
 async function showSession() {
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { session },
+    error
+  } = await supabase.auth.getSession();
+
+  if (error) {
+    message(error.message);
+    return;
+  }
 
   if (session) {
     authBox.classList.add('hidden');
     accountBox.classList.remove('hidden');
 
     document.getElementById('userEmail').textContent =
-      session.user.email;
+      session.user.email || '';
 
-    const { data: { user }, error } =
-      await supabase.auth.getUser();
+    const {
+      data: { user },
+      error: userError
+    } = await supabase.auth.getUser();
 
     const isAdmin =
-      !error && user?.app_metadata?.role === 'admin';
+      !userError &&
+      user?.app_metadata?.role === 'admin';
 
-    document.getElementById('adminButton')
-      .classList.toggle('hidden', !isAdmin);
+    adminButton.classList.toggle(
+      'hidden',
+      !isAdmin
+    );
 
     message('Successfully connected to Supabase.');
+
   } else {
     authBox.classList.remove('hidden');
     accountBox.classList.add('hidden');
-
-    document.getElementById('adminButton')
-      .classList.add('hidden');
+    adminButton.classList.add('hidden');
 
     message('Please register or sign in.');
   }
 }
 
+document.getElementById('register').onclick =
+async () => {
 
-document.getElementById('register').onclick = async () => {
-  const nickname = document.getElementById('nickname').value.trim();
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
+  const nickname =
+    document.getElementById('nickname').value.trim();
 
-  if (!nickname || !email || password.length < 8) {
-    message('Enter a nickname, valid email, and password of at least 8 characters.');
+  const email =
+    document.getElementById('email').value.trim();
+
+  const password =
+    document.getElementById('password').value;
+
+  if (
+    nickname.length < 3 ||
+    nickname.length > 20 ||
+    !email ||
+    password.length < 8
+  ) {
+    message(
+      'Enter a nickname (3–20 characters), valid email, and password of at least 8 characters.'
+    );
     return;
   }
 
   message('Creating your account...');
 
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: { nickname }
-    }
-  });
+  const { data, error } =
+    await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          nickname: nickname
+        }
+      }
+    });
 
   if (error) {
     message(error.message);
@@ -128,24 +259,37 @@ document.getElementById('register').onclick = async () => {
   }
 
   if (data.session) {
-    message('Account created! You are signed in.');
+    message('Account created successfully!');
   } else {
-    message('Account created. Check your email to confirm registration, then sign in.');
+    message(
+      'Account created. Check your email to confirm registration, then sign in.'
+    );
   }
 
   await showSession();
 };
 
-document.getElementById('login').onclick = async () => {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
+document.getElementById('login').onclick =
+async () => {
+
+  const email =
+    document.getElementById('email').value.trim();
+
+  const password =
+    document.getElementById('password').value;
+
+  if (!email || !password) {
+    message('Enter your email and password.');
+    return;
+  }
 
   message('Signing in...');
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
+  const { error } =
+    await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
 
   if (error) {
     message(error.message);
@@ -154,16 +298,22 @@ document.getElementById('login').onclick = async () => {
 
   await showSession();
 };
-document.getElementById('adminButton').onclick = () => {
-  document.getElementById('status').textContent =
-    'Welcome to the Admin Dashboard!';
+
+adminButton.onclick = () => {
+  message(
+    'Admin account verified. Dashboard is the next development step.'
+  );
 };
 
-document.getElementById('logout').onclick = async () => {
-document.getElementById('logout').onclick = async () => {
-  const { error } = await supabase.auth.signOut();
-  if (error) message(error.message);
-  else {
+document.getElementById('logout').onclick =
+async () => {
+
+  const { error } =
+    await supabase.auth.signOut();
+
+  if (error) {
+    message(error.message);
+  } else {
     message('Signed out.');
     await showSession();
   }
@@ -174,6 +324,9 @@ supabase.auth.onAuthStateChange(() => {
 });
 
 showSession();
+
 </script>
+
 </body>
 </html>
+
