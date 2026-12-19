@@ -69,21 +69,38 @@ function message(text) {
   statusBox.textContent = text;
 }
 
+
 async function showSession() {
   const { data: { session } } = await supabase.auth.getSession();
 
   if (session) {
     authBox.classList.add('hidden');
     accountBox.classList.remove('hidden');
+
     document.getElementById('userEmail').textContent =
       session.user.email;
+
+    const { data: { user }, error } =
+      await supabase.auth.getUser();
+
+    const isAdmin =
+      !error && user?.app_metadata?.role === 'admin';
+
+    document.getElementById('adminButton')
+      .classList.toggle('hidden', !isAdmin);
+
     message('Successfully connected to Supabase.');
   } else {
     authBox.classList.remove('hidden');
     accountBox.classList.add('hidden');
+
+    document.getElementById('adminButton')
+      .classList.add('hidden');
+
     message('Please register or sign in.');
   }
 }
+
 
 document.getElementById('register').onclick = async () => {
   const nickname = document.getElementById('nickname').value.trim();
@@ -137,7 +154,12 @@ document.getElementById('login').onclick = async () => {
 
   await showSession();
 };
+document.getElementById('adminButton').onclick = () => {
+  document.getElementById('status').textContent =
+    'Welcome to the Admin Dashboard!';
+};
 
+document.getElementById('logout').onclick = async () => {
 document.getElementById('logout').onclick = async () => {
   const { error } = await supabase.auth.signOut();
   if (error) message(error.message);
