@@ -94,14 +94,9 @@ button.small{padding:8px 12px;font-size:13px;margin-right:5px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-document.getElementById('status').textContent = 'JavaScript is running!';
-const supabase = window.supabase.createClient(
-'https://cehrgjyedvhqjqjcvspu.supabase.co',
-'sb_publishable_EqT0O9TDeU5TJubMQBOwDw_Ebq1Cepq'
-);
-
 const $ = id => document.getElementById(id);
 
+let db;
 let editingId = null;
 let isAdmin = false;
 
@@ -119,7 +114,7 @@ function makeSlug(value){
 async function loadShips(){
   $('shipList').textContent = 'Loading ships...';
 
-  const {data,error} = await supabase
+  const {data,error} = await db
     .from('ships')
     .select('*')
     .order('sort_order',{ascending:true});
@@ -129,7 +124,7 @@ async function loadShips(){
     return;
   }
 
-  if(!data.length){
+  if(!data || !data.length){
     $('shipList').textContent = 'No ships added yet.';
     return;
   }
@@ -223,7 +218,7 @@ $('saveShip').onclick = async () => {
   }
 
   if(image && !/^https?:\/\//i.test(image)){
-    message('Please enter a valid image URL starting with https:// or http://');
+    message('Please enter a valid image URL.');
     return;
   }
 
@@ -244,12 +239,12 @@ $('saveShip').onclick = async () => {
   let result;
 
   if(editingId){
-    result = await supabase
+    result = await db
       .from('ships')
       .update(shipData)
       .eq('id',editingId);
   }else{
-    result = await supabase
+    result = await db
       .from('ships')
       .insert(shipData);
   }
@@ -265,7 +260,7 @@ $('saveShip').onclick = async () => {
 };
 
 async function toggleShip(ship){
-  const {error} = await supabase
+  const {error} = await db
     .from('ships')
     .update({active:!ship.active})
     .eq('id',ship.id);
@@ -292,9 +287,7 @@ async function showSession(session){
   $('account').classList.remove('hidden');
   $('userEmail').textContent = session.user.email || '';
 
-  const {data:{user},error} = await supabase.auth.getUser();
-
-  isAdmin = !error && user?.app_metadata?.role === 'admin';
+  isAdmin = session.user.app_metadata?.role === 'admin';
 
   if(isAdmin){
     $('adminPanel').classList.remove('hidden');
@@ -318,7 +311,7 @@ $('register').onclick = async () => {
 
   message('Creating account...');
 
-  const {data,error} = await supabase.auth.signUp({
+  const {data,error} = await db.auth.signUp({
     email,
     password,
     options:{data:{nickname}}
@@ -348,7 +341,7 @@ $('login').onclick = async () => {
 
   message('Signing in...');
 
-  const {data,error} = await supabase.auth.signInWithPassword({
+  const {data,error} = await db.auth.signInWithPassword({
     email,
     password
   });
@@ -362,7 +355,7 @@ $('login').onclick = async () => {
 };
 
 $('logout').onclick = async () => {
-  const {error} = await supabase.auth.signOut();
+  const {error} = await db.auth.signOut();
 
   if(error){
     message(error.message);
@@ -373,20 +366,43 @@ $('logout').onclick = async () => {
   message('Signed out.');
 };
 
-supabase.auth.onAuthStateChange((_event,session)=>{
-  showSession(session);
+async function startApp(){
+  try{
+    if(!window.supabase || !window.supabase.createClient){
+      message('Supabase library did not load. Please refresh the page.');
+      return;
+    }
+
+    db = window.supabase.createClient(
+      'https://cehrgjyedvhqjqjcvspu.supabase.co',
+      'sb_publishable_EqT0O9TDeU5TJubMQBOwDw_Ebq1Cepq'
+    );
+
+    message('Supabase connected. Checking account...');
+
+    const {data,error} = await db.auth.getSession();
+
+    if(error){
+      message('Supabase error: '+error.message);
+      return;
+    }
+
+    await showSession(data.session);
+
+    db.auth.onAuthStateChange((_event,session)=>{
+      showSession(session);
+    });
+
+  }catch(error){
+    message('JavaScript error: '+error.message);
+  }
+}
+
+window.addEventListener('error',event=>{
+  message('Page error: '+(event.message || 'Unknown JavaScript error'));
 });
 
-(async()=>{
-  const {data,error} = await supabase.auth.getSession();
-
-  if(error){
-    message(error.message);
-    return;
-  }
-
-  await showSession(data.session);
-})();
+startApp();
 </script>
 
 </body>
