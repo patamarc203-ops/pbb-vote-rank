@@ -7,326 +7,386 @@
 <title>PBB VOTE RANK</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f5f8fc;
-  color: #17243a;
-}
-
-header {
-  background: white;
-  padding: 20px;
-  text-align: center;
-  border-bottom: 1px solid #e5eaf2;
-}
-
-h1 {
-  color: #2563eb;
-  margin: 0;
-  font-size: 25px;
-}
-
-header p {
-  color: #64748b;
-  margin-bottom: 0;
-}
-
-main {
-  max-width: 430px;
-  margin: 35px auto;
-  padding: 20px;
-}
-
-.card {
-  background: white;
-  padding: 24px;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px #14213d12;
-}
-
-input {
-  width: 100%;
-  padding: 14px;
-  margin: 8px 0;
-  border: 1px solid #d6deea;
-  border-radius: 9px;
-  font-size: 16px;
-}
-
-button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 10px;
-  border: 0;
-  border-radius: 9px;
-  background: #2563eb;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button.secondary {
-  background: #e8efff;
-  color: #2456b5;
-}
-
-button:disabled {
-  opacity: 0.6;
-}
-
-#status {
-  margin-top: 16px;
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.hidden {
-  display: none;
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f8fc;color:#17243a}
+header{background:white;padding:20px;text-align:center;border-bottom:1px solid #e5eaf2}
+h1{color:#2563eb;margin:0;font-size:25px}
+header p{color:#64748b}
+main{max-width:650px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:15px;box-shadow:0 4px 20px #14213d12;margin-bottom:18px}
+input{width:100%;padding:13px;margin:7px 0;border:1px solid #d6deea;border-radius:9px;font-size:15px}
+button{padding:13px;border:0;border-radius:9px;background:#2563eb;color:white;font-size:15px;font-weight:bold;cursor:pointer;margin-top:8px}
+button.full{width:100%}
+button.secondary{background:#e8efff;color:#2456b5}
+button.danger{background:#fee2e2;color:#b91c1c}
+button.small{padding:8px 12px;font-size:13px;margin-right:5px}
+.hidden{display:none!important}
+#status{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.ship{border:1px solid #e5eaf2;border-radius:12px;padding:12px;margin-top:12px}
+.ship img{width:100%;height:180px;object-fit:cover;border-radius:9px;background:#edf2f7}
+.ship h3{margin:10px 0 5px}
+.muted{color:#64748b;font-size:13px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{flex:1}
+.section-title{margin-top:0}
 </style>
 </head>
 
 <body>
 
 <header>
-  <h1>PBB VOTE RANK</h1>
-  <p>Fan voting community</p>
+<h1>PBB VOTE RANK</h1>
+<p>Fan voting community</p>
 </header>
 
 <main>
-  <div class="card">
 
-    <div id="auth">
-      <h2>Welcome!</h2>
-      <p>Register or sign in to your voting account.</p>
+<div class="card" id="auth">
+<h2>Welcome!</h2>
+<p>Register or sign in to your voting account.</p>
+<input id="nickname" placeholder="Your nickname (registration only)" maxlength="20">
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button class="full" id="register">Create account</button>
+<button class="full secondary" id="login">Sign in</button>
+</div>
 
-      <input
-        id="nickname"
-        type="text"
-        maxlength="20"
-        placeholder="Your nickname (registration only)"
-      >
+<div class="card hidden" id="account">
+<h2>You're signed in!</h2>
+<p id="userEmail"></p>
+<button class="secondary" id="logout">Sign out</button>
+</div>
 
-      <input
-        id="email"
-        type="email"
-        placeholder="Email address"
-      >
+<div id="adminPanel" class="hidden">
 
-      <input
-        id="password"
-        type="password"
-        placeholder="Password (minimum 8 characters)"
-      >
+<div class="card">
+<h2 class="section-title">Admin Dashboard</h2>
+<p class="muted">Manage your PBB VOTE RANK ships.</p>
+</div>
 
-      <button id="register">Create account</button>
-      <button id="login" class="secondary">Sign in</button>
-    </div>
+<div class="card">
+<h3 id="formTitle">Add a New Ship</h3>
 
-    <div id="account" class="hidden">
-      <h2>You're signed in!</h2>
-      <p id="userEmail"></p>
+<input id="shipName" placeholder="Ship name (example: NathLee)">
+<input id="shipSlug" placeholder="Ship slug (example: nathlee)">
+<input id="shipImage" placeholder="Photo URL (https://...)">
+<input id="shipOrder" type="number" placeholder="Display order" value="1">
 
-      <button id="adminButton" class="hidden">
-        Open Admin Dashboard
-      </button>
+<button class="full" id="saveShip">Add Ship</button>
+<button class="full secondary hidden" id="cancelEdit">Cancel Editing</button>
 
-      <button id="logout" class="secondary">
-        Sign out
-      </button>
-    </div>
+<p class="muted">For now, use a publicly accessible image URL. Direct photo uploads will be added after setting up storage.</p>
+</div>
 
-    <p id="status">Connecting to PBB VOTE RANK...</p>
+<div class="card">
+<h3>Manage Ships</h3>
+<div id="shipList">Loading ships...</div>
+</div>
 
-  </div>
+</div>
+
+<div class="card">
+<p id="status">Connecting to Supabase...</p>
+</div>
+
 </main>
 
-<script type="module">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-const SUPABASE_URL =
-'https://cehrgjyedvhqjqjcvspu.supabase.co';
-
-const SUPABASE_KEY =
-'sb_publishable_EqT0O9TDeU5TJubMQBOwDw_Ebq1Cepq';
-
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+<script>
+const supabase = window.supabase.createClient(
+'https://cehrgjyedvhqjqjcvspu.supabase.co',
+'sb_publishable_EqT0O9TDeU5TJubMQBOwDw_Ebq1Cepq'
 );
 
-const statusBox = document.getElementById('status');
-const authBox = document.getElementById('auth');
-const accountBox = document.getElementById('account');
-const adminButton = document.getElementById('adminButton');
+const $ = id => document.getElementById(id);
 
-function message(text) {
-  statusBox.textContent = text;
+let editingId = null;
+let isAdmin = false;
+
+function message(text){
+  $('status').textContent = text;
 }
 
-async function showSession() {
-  const {
-    data: { session },
-    error
-  } = await supabase.auth.getSession();
-
-  if (error) {
-    message(error.message);
-    return;
-  }
-
-  if (session) {
-    authBox.classList.add('hidden');
-    accountBox.classList.remove('hidden');
-
-    document.getElementById('userEmail').textContent =
-      session.user.email || '';
-
-    const {
-      data: { user },
-      error: userError
-    } = await supabase.auth.getUser();
-
-    const isAdmin =
-      !userError &&
-      user?.app_metadata?.role === 'admin';
-
-    adminButton.classList.toggle(
-      'hidden',
-      !isAdmin
-    );
-
-    message('Successfully connected to Supabase.');
-
-  } else {
-    authBox.classList.remove('hidden');
-    accountBox.classList.add('hidden');
-    adminButton.classList.add('hidden');
-
-    message('Please register or sign in.');
-  }
+function makeSlug(value){
+  return value.toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g,'-')
+    .replace(/^-|-$/g,'');
 }
 
-document.getElementById('register').onclick =
-async () => {
+async function loadShips(){
+  $('shipList').textContent = 'Loading ships...';
 
-  const nickname =
-    document.getElementById('nickname').value.trim();
+  const {data,error} = await supabase
+    .from('ships')
+    .select('*')
+    .order('sort_order',{ascending:true});
 
-  const email =
-    document.getElementById('email').value.trim();
-
-  const password =
-    document.getElementById('password').value;
-
-  if (
-    nickname.length < 3 ||
-    nickname.length > 20 ||
-    !email ||
-    password.length < 8
-  ) {
-    message(
-      'Enter a nickname (3–20 characters), valid email, and password of at least 8 characters.'
-    );
+  if(error){
+    $('shipList').textContent = 'Could not load ships: '+error.message;
     return;
   }
 
-  message('Creating your account...');
-
-  const { data, error } =
-    await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          nickname: nickname
-        }
-      }
-    });
-
-  if (error) {
-    message(error.message);
+  if(!data.length){
+    $('shipList').textContent = 'No ships added yet.';
     return;
   }
 
-  if (data.session) {
-    message('Account created successfully!');
-  } else {
-    message(
-      'Account created. Check your email to confirm registration, then sign in.'
-    );
+  $('shipList').innerHTML = '';
+
+  data.forEach(ship => {
+    const item = document.createElement('div');
+    item.className = 'ship';
+
+    if(ship.image_url){
+      const img = document.createElement('img');
+      img.src = ship.image_url;
+      img.alt = ship.name;
+      img.onerror = () => img.remove();
+      item.appendChild(img);
+    }
+
+    const title = document.createElement('h3');
+    title.textContent = ship.name;
+    item.appendChild(title);
+
+    const status = document.createElement('p');
+    status.className = 'muted';
+    status.textContent = ship.active ? 'Active' : 'Inactive';
+    item.appendChild(status);
+
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+
+    const edit = document.createElement('button');
+    edit.className = 'small secondary';
+    edit.textContent = 'Edit';
+    edit.onclick = () => editShip(ship);
+
+    const toggle = document.createElement('button');
+    toggle.className = 'small '+(ship.active?'danger':'');
+    toggle.textContent = ship.active?'Deactivate':'Activate';
+    toggle.onclick = () => toggleShip(ship);
+
+    actions.append(edit,toggle);
+    item.appendChild(actions);
+    $('shipList').appendChild(item);
+  });
+}
+
+function editShip(ship){
+  editingId = ship.id;
+
+  $('shipName').value = ship.name || '';
+  $('shipSlug').value = ship.slug || '';
+  $('shipImage').value = ship.image_url || '';
+  $('shipOrder').value = ship.sort_order || 1;
+
+  $('formTitle').textContent = 'Edit Ship';
+  $('saveShip').textContent = 'Save Changes';
+  $('cancelEdit').classList.remove('hidden');
+
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetForm(){
+  editingId = null;
+  $('shipName').value = '';
+  $('shipSlug').value = '';
+  $('shipImage').value = '';
+  $('shipOrder').value = 1;
+
+  $('formTitle').textContent = 'Add a New Ship';
+  $('saveShip').textContent = 'Add Ship';
+  $('cancelEdit').classList.add('hidden');
+}
+
+$('cancelEdit').onclick = resetForm;
+
+$('shipName').addEventListener('input',()=>{
+  if(!editingId){
+    $('shipSlug').value = makeSlug($('shipName').value);
+  }
+});
+
+$('saveShip').onclick = async () => {
+  const name = $('shipName').value.trim();
+  const slug = makeSlug($('shipSlug').value || name);
+  const image = $('shipImage').value.trim();
+  const order = Number($('shipOrder').value);
+
+  if(!name || !slug){
+    message('Please enter a ship name.');
+    return;
   }
 
-  await showSession();
+  if(image && !/^https?:\/\//i.test(image)){
+    message('Please enter a valid image URL starting with https:// or http://');
+    return;
+  }
+
+  if(!Number.isFinite(order)){
+    message('Enter a valid display order.');
+    return;
+  }
+
+  const shipData = {
+    name,
+    slug,
+    image_url: image || null,
+    sort_order: order
+  };
+
+  message('Saving ship...');
+
+  let result;
+
+  if(editingId){
+    result = await supabase
+      .from('ships')
+      .update(shipData)
+      .eq('id',editingId);
+  }else{
+    result = await supabase
+      .from('ships')
+      .insert(shipData);
+  }
+
+  if(result.error){
+    message('Error: '+result.error.message);
+    return;
+  }
+
+  message(editingId?'Ship updated successfully!':'Ship added successfully!');
+  resetForm();
+  await loadShips();
 };
 
-document.getElementById('login').onclick =
-async () => {
+async function toggleShip(ship){
+  const {error} = await supabase
+    .from('ships')
+    .update({active:!ship.active})
+    .eq('id',ship.id);
 
-  const email =
-    document.getElementById('email').value.trim();
+  if(error){
+    message('Error: '+error.message);
+    return;
+  }
 
-  const password =
-    document.getElementById('password').value;
+  message(ship.active?'Ship deactivated.':'Ship activated.');
+  await loadShips();
+}
 
-  if (!email || !password) {
+async function showSession(session){
+  if(!session){
+    $('auth').classList.remove('hidden');
+    $('account').classList.add('hidden');
+    $('adminPanel').classList.add('hidden');
+    isAdmin = false;
+    return;
+  }
+
+  $('auth').classList.add('hidden');
+  $('account').classList.remove('hidden');
+  $('userEmail').textContent = session.user.email || '';
+
+  const {data:{user},error} = await supabase.auth.getUser();
+
+  isAdmin = !error && user?.app_metadata?.role === 'admin';
+
+  if(isAdmin){
+    $('adminPanel').classList.remove('hidden');
+    message('Admin access verified.');
+    await loadShips();
+  }else{
+    $('adminPanel').classList.add('hidden');
+    message('Signed in successfully.');
+  }
+}
+
+$('register').onclick = async () => {
+  const nickname = $('nickname').value.trim();
+  const email = $('email').value.trim();
+  const password = $('password').value;
+
+  if(nickname.length<3 || nickname.length>20 || !email || password.length<8){
+    message('Enter a nickname of 3–20 characters, valid email, and password of at least 8 characters.');
+    return;
+  }
+
+  message('Creating account...');
+
+  const {data,error} = await supabase.auth.signUp({
+    email,
+    password,
+    options:{data:{nickname}}
+  });
+
+  if(error){
+    message(error.message);
+    return;
+  }
+
+  if(data.session){
+    await showSession(data.session);
+    message('Account created successfully!');
+  }else{
+    message('Check your email to confirm your account, then sign in.');
+  }
+};
+
+$('login').onclick = async () => {
+  const email = $('email').value.trim();
+  const password = $('password').value;
+
+  if(!email || !password){
     message('Enter your email and password.');
     return;
   }
 
   message('Signing in...');
 
-  const { error } =
-    await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
+  const {data,error} = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
 
-  if (error) {
+  if(error){
     message(error.message);
     return;
   }
 
-  await showSession();
+  await showSession(data.session);
 };
 
-adminButton.onclick = () => {
-  message(
-    'Admin account verified. Dashboard is the next development step.'
-  );
-};
+$('logout').onclick = async () => {
+  const {error} = await supabase.auth.signOut();
 
-document.getElementById('logout').onclick =
-async () => {
-
-  const { error } =
-    await supabase.auth.signOut();
-
-  if (error) {
+  if(error){
     message(error.message);
-  } else {
-    message('Signed out.');
-    await showSession();
+    return;
   }
+
+  await showSession(null);
+  message('Signed out.');
 };
 
-supabase.auth.onAuthStateChange(() => {
-  showSession();
+supabase.auth.onAuthStateChange((_event,session)=>{
+  showSession(session);
 });
 
-showSession();
+(async()=>{
+  const {data,error} = await supabase.auth.getSession();
 
+  if(error){
+    message(error.message);
+    return;
+  }
+
+  await showSession(data.session);
+})();
 </script>
 
 </body>
 </html>
-
